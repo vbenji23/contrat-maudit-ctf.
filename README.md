@@ -9,7 +9,7 @@ Tout tourne dans le navigateur, sur une **blockchain simulée** en JavaScript. P
 
 ## 🎮 Jouer
 
-- En ligne : activer GitHub Pages sur la branche `main`, puis ouvrir https://vbenji23.github.io/contrat-maudit-ctf/
+- En ligne : activer GitHub Pages sur la branche `main`, site est en ligne sur https://vbenji23.github.io/contrat-maudit-ctf./
 - En local : ouvrir `index.html`, ou lancer `python3 -m http.server 8000` puis aller sur http://localhost:8000
 
 ## 🗺️ Les six sceaux
