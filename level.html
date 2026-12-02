@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrat Maudit — Sceau</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><span class="sigil">⛓</span>Contrat <b>Maudit</b></a>
+  <nav id="lvnav-top"></nav>
+</header>
+
+<main class="lvl">
+  <section class="brief">
+    <div>
+      <span class="tag" id="lvtag"></span>
+      <h1 id="lvtitle"></h1>
+      <div class="intro" id="lvintro"></div>
+    </div>
+    <div class="objective" id="objective">
+      <div class="lbl">Objectif</div>
+      <div class="goal" id="lvgoal"></div>
+      <table id="lvstatus"></table>
+      <div class="badge" id="badge">✔ Contrat brisé — revoir le flag</div>
+    </div>
+  </section>
+
+  <div class="split">
+    <section class="pane">
+      <div class="ph"><span class="t">Code source vérifié</span><div class="tabs" id="tabs"></div></div>
+      <pre class="sol" id="source"></pre>
+    </section>
+
+    <div class="right">
+      <section class="pane">
+        <div class="ph"><span class="t">État de la chaîne</span><span class="blockinfo" id="blockinfo"></span></div>
+        <table class="state"><thead><tr><th>Compte</th><th>Adresse</th><th style="text-align:right">ETH</th></tr></thead><tbody id="state"></tbody></table>
+      </section>
+
+      <section class="pane">
+        <div class="ph"><span class="t">Console d'attaque · JavaScript</span><a href="docs.html" target="_blank" style="font-size:.8em">doc de l'API ↗</a></div>
+        <div class="editor"><textarea class="code" id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
+        <div class="toolbar">
+          <button class="btn small" id="run">▶ Exécuter <kbd style="background:transparent;border-color:rgba(0,0,0,.3);color:inherit">Ctrl+Entrée</kbd></button>
+          <button class="btn ghost small" id="skel" title="Remplace votre code par le code de départ">Code de départ</button>
+          <span class="sp"></span>
+          <button class="btn ghost small" id="clear">Effacer la sortie</button>
+          <button class="btn danger small" id="reset" title="Redéploie tous les contrats">↺ Réinitialiser la chaîne</button>
+        </div>
+        <div class="out" id="out"></div>
+      </section>
+    </div>
+  </div>
+
+  <h2 style="font-size:1.3em;margin-top:30px">Indices <small>chacun coûte… votre fierté</small></h2>
+  <div class="hints" id="hints"></div>
+
+  <div class="lvnav"><a class="btn ghost small" id="prev">← Sceau précédent</a><a class="btn ghost small" id="next">Sceau suivant →</a></div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div style="font-size:2.4em">🔓</div>
+    <h2 id="mtitle">Sceau brisé</h2>
+    <p id="mtext" style="color:var(--muted)"></p>
+    <div class="flag" id="mflag" title="Cliquer pour copier"></div>
+    <div class="lesson" id="mlesson"></div>
+    <p style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" id="mclose">Rester ici</button>
+      <a class="btn" id="mnext" href="#">Sceau suivant →</a>
+    </p>
+  </div>
+</div>
+
+<script src="js/keccak.js"></script>
+<script src="js/chain.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/console.js"></script>
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/level-ui.js"></script>
+</body>
+</html>

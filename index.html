@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrat Maudit — CTF smart contracts</title>
+<meta name="description" content="CTF de sécurité blockchain : six contrats Solidity vulnérables à exploiter dans une blockchain simulée, directement dans le navigateur.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
+</head>
+<body>
+<!-- Vorag : penser à retirer deploy/hardhat.config.js du site avant le lancement. Et changer la clé. -->
+<header class="top">
+  <a class="logo" href="index.html"><span class="sigil">⛓</span>Contrat <b>Maudit</b></a>
+  <nav><a href="index.html" class="on">Accueil</a><a href="level.html#sceau-0">Jouer</a><a href="docs.html">Console</a><a href="#flags">Flags</a><span class="score-pill" id="pill">0 pts</span></nav>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <span class="tag">CTF · blockchain · smart contracts · Solidity</span>
+      <h1>Nécropolis Finance<br>tombe à <em>minuit</em>.</h1>
+      <p class="lead">Six contrats Solidity vulnérables, une blockchain simulée qui tourne entièrement dans votre navigateur, et une console pour écrire vos propres contrats d'attaque. Videz la trésorerie avant les Fossoyeurs.</p>
+      <div class="cta">
+        <a class="btn" href="level.html#sceau-0">⛓ Briser le premier sceau</a>
+        <a class="btn ghost" href="docs.html">Lire la doc de la console</a>
+      </div>
+    </div>
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <defs><path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+        <circle cx="100" cy="100" r="94" fill="none" stroke="#4a3b2a"/>
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#d6a740" stroke-opacity=".6"/>
+        <g style="transform-origin:100px 100px;animation:spin 60s linear infinite">
+          <text font-family="ui-monospace,monospace" font-size="9.5" fill="#d6a740"><textPath href="#ring" textLength="486" lengthAdjust="spacing">CONTRAT MAUDIT · NÉCROPOLIS FINANCE · tx.origin · reentrancy · oracle ·</textPath></text>
+        </g>
+        <g fill="none" stroke="#f3d27a" stroke-width="1.4" stroke-linejoin="round">
+          <path d="M100 42 L136 100 L100 120 L64 100 Z" fill="rgba(214,167,64,.08)"/>
+          <path d="M100 126 L136 106 L100 158 L64 106 Z" fill="rgba(200,50,60,.12)" stroke="#c8323c"/>
+          <path d="M100 42 L100 120 M64 100 L100 86 L136 100" stroke-opacity=".55"/>
+        </g>
+      </svg>
+    </div>
+  </section>
+  <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+  <div class="letter">
+    <div class="hd">De : Ilda Merrow &lt;ilda@necropolis.fi&gt; — À : vous — Objet : il faut agir avant minuit</div>
+    <div class="bd">
+      <p>Vous ne me connaissez pas. J'étais l'associée de <b>Vorag</b>, le développeur de Nécropolis Finance. Il a disparu il y a trois jours en laissant derrière lui six contrats déployés… et <b>plus de 900 ETH</b> appartenant à nos utilisateurs.</p>
+      <p>Ce matin, un groupe qui se fait appeler <b>les Fossoyeurs</b> a annoncé sur un forum qu'ils videraient le protocole <b>à minuit</b>. Vorag codait vite, et mal. Ils ont sûrement raison.</p>
+      <p>Je n'ai qu'une solution : un hacker éthique qui exploite les failles <i>avant eux</i> et met les fonds à l'abri. Les contrats sont publics, leur code aussi. Je vous ai préparé une copie de la chaîne et une console.</p>
+      <p class="sign">— Ilda</p>
+    </div>
+  </div>
+
+  <h2>Les six sceaux <small>de préférence dans l'ordre</small></h2>
+  <div class="levels" id="levels"></div>
+
+  <h2 id="flags">Flags <small>format MAUDIT{…}</small></h2>
+  <p class="lead" style="font-size:.97em">Un flag est révélé à chaque contrat vidé. Trois flags bonus se cachent ailleurs : dans le code du site, dans le stockage d'un contrat, dans les événements de la chaîne…</p>
+  <div class="progress"><div id="bar"></div></div>
+  <p class="msg" id="scoreline"></p>
+  <form class="flagform" id="ff" autocomplete="off">
+    <input type="text" id="flag" placeholder="MAUDIT{...}" spellcheck="false">
+    <button class="btn" type="submit">Valider</button>
+  </form>
+  <p class="msg" id="fmsg"></p>
+  <table class="flags"><thead><tr><th>Flag</th><th>Points</th><th>Statut</th></tr></thead><tbody id="ftable"></tbody></table>
+  <p style="margin-top:18px"><button class="btn danger small" id="reset">Effacer ma progression</button></p>
+
+  <h2>Ce que vous allez apprendre</h2>
+  <div class="levels">
+    <div class="lvcard"><h3>Lire la blockchain</h3><p>Slots de stockage, événements, différence entre <code>private</code> et secret.</p></div>
+    <div class="lvcard"><h3>Écrire un contrat d'attaque</h3><p>Fonctions <code>receive()</code>, callbacks, appels entre contrats, prêts flash.</p></div>
+    <div class="lvcard"><h3>Les grands classiques</h3><p>tx.origin, overflow (BEC 2018), réentrance (The DAO 2016), oracles manipulables, aléa on-chain.</p></div>
+    <div class="lvcard"><h3>Penser comme un auditeur</h3><p>Ordre des opérations, sources de confiance, hypothèses implicites du développeur.</p></div>
+  </div>
+</div>
+
+<footer>Projet pédagogique réalisé par <b>Benjamin Vincenti</b> — Guardia Cybersecurity School · Nécropolis Finance, Vorag et les Fossoyeurs sont entièrement fictifs · aucune vraie blockchain, aucun vrai ETH.</footer>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+const LV = [
+  ["Le Grimoire", "Données « private » lisibles par tous", 50],
+  ["Le Majordome", "Authentification par tx.origin", 100],
+  ["La Pièce Maudite", "Dépassement d'entier (Solidity 0.7)", 150],
+  ["La Banque des Âmes", "Réentrance", 200],
+  ["L'Oracle Aveugle", "Manipulation d'oracle + prêt flash", 300],
+  ["La Roulette du Trésorier", "Aléa prévisible", 250]
+];
+function render() {
+  document.getElementById("levels").innerHTML = LV.map((l, i) =>
+    `<a class="lvcard ${MAUDIT.has("L" + i) ? "done" : ""}" href="level.html#sceau-${i}"><span class="num">SCEAU ${i}</span><span class="pts">${l[2]} pts</span><h3>${l[0]}</h3><p>${l[1]}</p></a>`).join("");
+  document.getElementById("ftable").innerHTML = MAUDIT.FLAGS.map(f =>
+    `<tr><td>${f.name}</td><td class="st">${f.pts}</td><td class="st ${MAUDIT.has(f.id) ? "done" : "todo"}">${MAUDIT.has(f.id) ? "✔ trouvé" : "—"}</td></tr>`).join("");
+  const s = MAUDIT.score();
+  document.getElementById("bar").style.width = (100 * s / MAUDIT.total) + "%";
+  document.getElementById("scoreline").textContent = `${s} / ${MAUDIT.total} points · ${MAUDIT.progress.flags.length} / ${MAUDIT.FLAGS.length} flags`;
+  document.getElementById("pill").textContent = s + " pts";
+}
+render();
+document.getElementById("ff").addEventListener("submit", async e => {
+  e.preventDefault();
+  const m = document.getElementById("fmsg"), r = await MAUDIT.submitFlag(document.getElementById("flag").value);
+  if (!r.ok) { m.className = "msg bad"; m.textContent = "✘ Flag incorrect."; return; }
+  m.className = "msg ok";
+  m.textContent = r.already ? `Déjà validé : ${r.meta.name}` : `✔ ${r.meta.name} — +${r.meta.pts} points`;
+  document.getElementById("flag").value = ""; render();
+});
+document.getElementById("reset").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Vraiment tout effacer ? (cliquer encore)"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Effacer ma progression"; }, 4000); return; }
+  MAUDIT.reset();
+});
+</script>
+</body>
+</html>

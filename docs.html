@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contrat Maudit — Documentation de la console</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛓️</text></svg>">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="index.html"><span class="sigil">⛓</span>Contrat <b>Maudit</b></a>
+  <nav><a href="index.html">Accueil</a><a href="level.html#sceau-0">Jouer</a><a href="docs.html" class="on">Console</a><a href="index.html#flags">Flags</a></nav>
+</header>
+<div class="wrap doc">
+  <span class="tag">référence</span>
+  <h1 style="font-size:2.3em;margin:.3em 0 .2em">La console d'attaque</h1>
+  <p class="lead">Chaque niveau tourne sur une petite blockchain simulée en JavaScript. Les contrats sont écrits en Solidity (c'est ce que vous lisez), et la chaîne exécute un « jumeau » JavaScript qui reproduit leur comportement à l'identique : <code>msg.sender</code>, <code>tx.origin</code>, appels entre contrats, uint256 vérifiés (0.8) ou non (0.7), annulation complète en cas de <code>revert</code>…</p>
+  <p>Vous attaquez en JavaScript. Pas besoin de connaître le JS par cœur : les exemples ci-dessous suffisent.</p>
+
+  <div class="callout">Les montants sont des <b>BigInt</b> en wei (1 ETH = 10<sup>18</sup> wei). Écrivez <code>ether(1)</code>, <code>ether('0.5')</code>, <code>10n ** 18n</code> ou <code>2n ** 255n</code> — le <code>n</code> final est obligatoire pour les grands nombres.</div>
+
+  <h2>Depuis la console (votre compte)</h2>
+  <p>Chaque appel qui modifie l'état envoie une <b>transaction</b> depuis votre compte (« Vous ») et mine un nouveau bloc. Les fonctions de lecture (<i>view</i>) sont gratuites et ne créent pas de bloc.</p>
+  <table>
+    <tr><th>Outil</th><th>Rôle</th></tr>
+    <tr><td>player</td><td>Votre adresse (compte externe, EOA).</td></tr>
+    <tr><td>at('Nom', value?)</td><td>Référence vers un contrat (par nom ou adresse). <code>at('Banque').retirer()</code> envoie une transaction ; <code>at('Banque', ether(1)).deposer()</code> envoie 1 ETH avec l'appel.</td></tr>
+    <tr><td>deploy(Classe, {value, args})</td><td>Déploie votre contrat. Renvoie une référence (comme <code>at</code>). <code>.address</code> donne son adresse.</td></tr>
+    <tr><td>send(adresse, montant)</td><td>Envoie des ETH (déclenche <code>receive()</code> si c'est un contrat).</td></tr>
+    <tr><td>balance(adresse)</td><td>Solde ETH en wei.</td></tr>
+    <tr><td>storageAt(adresse, slot)</td><td>Lit un slot de stockage brut (32 octets, en hex).</td></tr>
+    <tr><td>logs(adresse?)</td><td>Liste des événements émis (tous, ou ceux d'un contrat).</td></tr>
+    <tr><td>accounts()</td><td>Tous les comptes de la chaîne.</td></tr>
+    <tr><td>block.number / block.timestamp</td><td>Dernier bloc miné. La prochaine transaction sera dans le bloc <code>block.number + 1n</code>, 12 secondes plus tard.</td></tr>
+    <tr><td>blockhash(n)</td><td>Hash d'un bloc passé (0 pour le bloc courant ou futur, comme dans l'EVM).</td></tr>
+    <tr><td>keccak256(hex | texte)</td><td>Le hash d'Ethereum. Renvoie <code>0x…</code> (64 caractères hex).</td></tr>
+    <tr><td>abi.encodePacked(types, valeurs)</td><td>Comme en Solidity : <code>abi.encodePacked(['bytes32','uint256','address'], [h, t, a])</code>.</td></tr>
+    <tr><td>ether(x) / fmt(wei)</td><td>Conversion ETH → wei, et affichage wei → « 12,5 ».</td></tr>
+    <tr><td>log(...)</td><td>Affiche dans la sortie (alias : <code>console.log</code>).</td></tr>
+  </table>
+
+  <h2>Écrire un contrat d'attaque</h2>
+  <p>Un contrat est une classe qui <code>extends Contract</code>. Ses méthodes sont ses fonctions publiques ; <code>receive()</code> est appelée quand il reçoit des ETH sans données.</p>
+<pre>class Espion extends Contract {
+  constructor(cible) {
+    super();                          // obligatoire, en premier
+    this.cible = cible;
+    this.proprio = this.msg.sender;   // vous (le déployeur)
+  }
+
+  attaquer() {
+    // appel externe : ici msg.sender = ce contrat
+    this.at(this.cible).uneFonction(42n);
+    // appel avec des ETH
+    this.at(this.cible, ether(1)).fonctionPayable();
+  }
+
+  receive() {
+    log('reçu', fmt(this.msg.value), 'ETH de', this.msg.sender);
+  }
+}
+
+const e = deploy(Espion, { args: ['Grimoire'], value: ether(1) });
+e.attaquer();</pre>
+
+  <table>
+    <tr><th>Dans un contrat</th><th>Équivalent Solidity</th></tr>
+    <tr><td>this.address</td><td><code>address(this)</code></td></tr>
+    <tr><td>this.balance</td><td><code>address(this).balance</code></td></tr>
+    <tr><td>this.balanceAt(a)</td><td><code>a.balance</code></td></tr>
+    <tr><td>this.msg.sender / this.msg.value</td><td><code>msg.sender</code> / <code>msg.value</code></td></tr>
+    <tr><td>this.tx.origin</td><td><code>tx.origin</code></td></tr>
+    <tr><td>this.block.number / .timestamp</td><td><code>block.number</code> / <code>block.timestamp</code> du bloc <b>en cours</b></td></tr>
+    <tr><td>this.blockhash(n)</td><td><code>blockhash(n)</code></td></tr>
+    <tr><td>this.at(a, value?)</td><td><code>IContrat(a).f{value: v}(…)</code></td></tr>
+    <tr><td>this.sendValue(a, montant)</td><td><code>(bool ok,) = a.call{value: montant}(""); require(ok);</code></td></tr>
+    <tr><td>this.require(cond, msg)</td><td><code>require(cond, msg)</code> — annule toute la transaction</td></tr>
+    <tr><td>this.emit(nom, {…})</td><td><code>emit Nom(…)</code></td></tr>
+  </table>
+
+  <div class="callout">⚠️ Dans un contrat, utilisez <code>this.block</code> et <code>this.blockhash()</code> : la variable <code>block</code> de la console désigne le dernier bloc <i>déjà miné</i>, pas celui en cours d'exécution.</div>
+
+  <h2>Règles de la chaîne</h2>
+  <ul>
+    <li>Un <code>revert</code> (require qui échoue, solde insuffisant, débordement en 0.8…) annule <b>toute</b> la transaction, y compris les appels imbriqués. Le script de la console s'arrête là.</li>
+    <li>Profondeur d'appel maximale : 1024. Au-delà de 50 000 appels dans une transaction : « plus de gaz ».</li>
+    <li>Pas de <code>async</code>/<code>await</code> : tout est synchrone. Évitez les boucles infinies sans appel de contrat dedans (elles figeraient l'onglet).</li>
+    <li>Gardez l'état de vos contrats dans <code>this.xxx</code> : il est sauvegardé et restauré en cas de revert.</li>
+    <li>Le bouton <b>↺ Réinitialiser</b> redéploie tout le niveau. Recharger la page aussi. Votre code, lui, est sauvegardé.</li>
+    <li>Fonctions « internes » des contrats cibles : celles qui commencent par <code>_</code> ne sont pas appelables.</li>
+  </ul>
+
+  <h2>Fair-play</h2>
+  <p>Tout tourne côté client : un coup d'œil aux fichiers <code>js/</code> donnerait les réponses. Le jeu consiste à lire le <b>Solidity</b> et à attaquer depuis la <b>console</b>, comme sur une vraie chaîne.</p>
+</div>
+<footer>Contrat Maudit — Benjamin Vincenti · Guardia Cybersecurity School</footer>
+</body>
+</html>
